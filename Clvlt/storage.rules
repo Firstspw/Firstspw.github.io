@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function hasAccount() {
+      return request.auth != null
+        && request.auth.token.email is string;
+    }
+
+    function itemData(appId, itemId) {
+      return firestore.get(
+        /databases/(default)/documents/artifacts/$(appId)/public/data/vault_items/$(itemId)
+      ).data;
+    }
+
+    match /vault_files/{appId}/{ownerId}/{itemId}/content {
+      allow read: if (hasAccount() && request.auth.uid == ownerId)
+        || itemData(appId, itemId).isPublic == true;
+
+      allow create: if hasAccount()
+        && request.auth.uid == ownerId
+        && request.resource.size <= 50 * 1024 * 1024;
+
+      allow update, delete: if hasAccount() && request.auth.uid == ownerId;
+    }
+  }
+}
