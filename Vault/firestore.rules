@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function hasAccount() {
+      return request.auth != null
+        && request.auth.token.email is string;
+    }
+
+    match /artifacts/{appId}/public/data/vault_items/{itemId} {
+      allow read: if resource.data.isPublic == true
+        || (hasAccount() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if hasAccount()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.isPublic is bool
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 30
+        && request.resource.data.author is string
+        && request.resource.data.author.size() <= 40
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 300
+        && request.resource.data.createdAt is int
+        && request.resource.data.type in ['file', 'link']
+        && request.resource.data.keys().hasOnly([
+          'type', 'title', 'category', 'author', 'description',
+          'isPublic', 'ownerId', 'createdAt', 'fileName',
+          'fileSize', 'fileMime', 'storagePath', 'url'
+        ])
+        && (
+          (request.resource.data.type == 'file'
+            && request.resource.data.fileName is string
+            && request.resource.data.fileSize is string
+            && request.resource.data.fileMime is string
+            && request.resource.data.storagePath == 'vault_files/' + appId + '/' + request.auth.uid + '/' + itemId + '/content')
+          || (request.resource.data.type == 'link'
+            && request.resource.data.url is string
+            && request.resource.data.fileName == ''
+            && request.resource.data.fileSize == ''
+            && request.resource.data.fileMime == ''
+            && request.resource.data.url.matches('https?://.*'))
+        );
+
+      allow update: if hasAccount()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['title', 'category', 'author', 'description', 'isPublic', 'url']);
+
+      allow delete: if hasAccount() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}
