@@ -6,6 +6,11 @@ service firebase.storage {
         && request.auth.token.email is string;
     }
 
+    function isAdmin() {
+      return hasAccount()
+        && request.auth.token.admin == true;
+    }
+
     function itemData(appId, itemId) {
       return firestore.get(
         /databases/(default)/documents/artifacts/$(appId)/public/data/vault_items/$(itemId)
@@ -13,14 +18,16 @@ service firebase.storage {
     }
 
     match /vault_files/{appId}/{ownerId}/{itemId}/content {
-      allow read: if (hasAccount() && request.auth.uid == ownerId)
+      allow read: if isAdmin()
+        || (hasAccount() && request.auth.uid == ownerId)
         || itemData(appId, itemId).isPublic == true;
 
       allow create: if hasAccount()
         && request.auth.uid == ownerId
         && request.resource.size <= 50 * 1024 * 1024;
 
-      allow update, delete: if hasAccount() && request.auth.uid == ownerId;
+      allow update, delete: if hasAccount()
+        && (request.auth.uid == ownerId || isAdmin());
     }
   }
 }

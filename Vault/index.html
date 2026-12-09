@@ -127,9 +127,9 @@
                     <span id="storage-indicator-dot" class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
                     <span id="storage-status-text">กำลังเชื่อมต่อระบบจัดเก็บข้อมูล...</span>
                 </div>
-                <h2 class="text-xl sm:text-3xl font-bold text-white mb-2 leading-snug">แชร์ไฟล์และลิงก์สำหรับทุกคน พร้อมสวิตช์เปิด/ปิดส่วนตัว</h2>
+                <h2 class="text-xl sm:text-3xl font-bold text-white mb-2 leading-snug">ฝากลิงก์ข้ามอุปกรณ์ และเก็บไฟล์ไว้ในเครื่อง</h2>
                 <p class="text-slate-300 text-xs sm:text-base font-light leading-relaxed">
-                    อัปโหลดไฟล์หรือฝากลิงก์ได้จากทุกอุปกรณ์ เจ้าของสามารถกด <span class="text-sky-300 font-medium underline decoration-sky-400">เปิดหรือปิดสาธารณะ</span> ได้ตลอดเวลา ป้องกันลิงก์หลุดและคัดกรองความปลอดภัยอัตโนมัติ
+                    ลิงก์ซิงก์ผ่าน Firestore ส่วนไฟล์เก็บในอุปกรณ์นี้เท่านั้น (ไม่เกิน 750 KB) เจ้าของลิงก์สามารถกด <span class="text-sky-300 font-medium underline decoration-sky-400">เปิดหรือปิดสาธารณะ</span> ได้ตลอดเวลา
                 </p>
             </div>
 
@@ -141,7 +141,7 @@
                 </div>
                 <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-3 sm:p-4 text-center">
                     <div class="text-lg sm:text-2xl font-bold text-blue-400" id="stat-mine">0</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">รายการของฉัน</div>
+                    <div id="stat-mine-label" class="text-[11px] text-slate-400 mt-0.5">รายการของฉัน</div>
                 </div>
                 <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-3 sm:p-4 text-center">
                     <div class="text-lg sm:text-2xl font-bold text-amber-400" id="stat-private">0</div>
@@ -240,7 +240,7 @@
             </div>
             <h3 id="empty-state-title" class="text-base sm:text-xl font-bold text-slate-100 mb-2">ยังไม่มีไฟล์หรือลิงก์ในฟีดสาธารณะ</h3>
             <p id="empty-state-desc" class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mb-6 leading-relaxed">
-                สมัครหรือเข้าสู่ระบบเพื่อเก็บไฟล์ไว้บนคลาวด์และเปิดใช้งานจากอุปกรณ์อื่นได้
+                ฝากลิงก์เพื่อซิงก์ข้ามอุปกรณ์ หรือเก็บไฟล์ไว้ในอุปกรณ์นี้ได้สูงสุด 750 KB
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button onclick="openUploadModal()" class="touch-target w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 text-slate-950 text-sm font-bold rounded-2xl shadow-lg shadow-sky-500/20 transition-all active:scale-95">
@@ -341,7 +341,7 @@
                                     <i data-lucide="folder-plus" class="w-6 h-6"></i>
                                 </div>
                                 <p class="text-sm font-semibold text-slate-200">แตะเพื่อเลือกไฟล์ หรือลากไฟล์มาวาง</p>
-                                <p id="file-size-hint" class="text-[11px] text-slate-400 mt-1">รองรับรูปภาพ, PDF, เอกสาร, ข้อความ (ไม่เกิน 50 MB • กรองนามสกุลไฟล์ระบบ/สคริปต์)</p>
+                                <p id="file-size-hint" class="text-[11px] text-slate-400 mt-1">ไฟล์เก็บในอุปกรณ์นี้เท่านั้น จำกัด 750 KB • ไม่ซิงก์หรือแชร์ข้ามอุปกรณ์</p>
                             </div>
                             <div id="drop-zone-selected" class="hidden">
                                 <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto mb-2">
@@ -436,9 +436,9 @@
                 <i data-lucide="user-round" class="w-6 h-6"></i>
             </div>
             <h3 id="account-modal-title" class="text-lg font-bold text-center text-slate-100 mb-1">เข้าสู่ระบบ</h3>
-            <p class="text-xs text-center text-slate-400 mb-4 leading-relaxed">ใช้บัญชีอีเมลเดียวกันบนอุปกรณ์อื่นเพื่อเข้าถึงรายการส่วนตัว</p>
+            <p id="account-status-text" class="text-xs text-center text-slate-400 mb-4 leading-relaxed">ใช้ที่อยู่อีเมลที่ลงทะเบียนใน Firebase เช่น name@example.com บัญชี Admin ต้องได้รับสิทธิ์จาก Firebase Admin SDK</p>
             <form id="account-form" onsubmit="handleAccountSubmit(event)" class="space-y-3">
-                <input type="email" id="account-email" required autocomplete="email" placeholder="อีเมล"
+                <input type="email" id="account-email" required autocomplete="email" placeholder="อีเมล เช่น name@example.com"
                     class="touch-target w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50">
                 <input type="password" id="account-password" required minlength="6" autocomplete="current-password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)"
                     class="touch-target w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50">
@@ -541,7 +541,7 @@
                         <i data-lucide="check-circle-2" class="w-5 h-5 text-sky-400 shrink-0 mt-0.5"></i>
                         <div>
                             <div class="font-bold text-sky-200 text-xs">File Size Guard</div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">จำกัดไฟล์ที่ 50 MB และกรองนามสกุลปฏิบัติการที่หน้าเว็บ (ไม่ใช่การสแกนไวรัส)</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">โหมดปัจจุบันเก็บไฟล์ในเครื่อง จำกัด 750 KB และกรองนามสกุลปฏิบัติการ (ไม่ใช่การสแกนไวรัส)</p>
                         </div>
                     </div>
 
@@ -561,8 +561,8 @@
                         สถาปัตยกรรมการเก็บข้อมูลถาวร (Production Clean State)
                     </h4>
                     <ul class="text-xs text-slate-400 space-y-1.5 list-disc pl-4 leading-relaxed">
-                        <li><b>ข้อมูลข้ามอุปกรณ์:</b> Firestore เก็บข้อมูลรายการ ส่วน Firebase Storage เก็บไฟล์จริง โดยต้องตั้งค่าโปรเจกต์ Firebase และใช้กฎสิทธิ์ใน firestore.rules / storage.rules</li>
-                        <li><b>การเข้าถึงไฟล์:</b> จำกัดขนาดไว้ที่ 50 MB ใช้บัญชีอีเมล Firebase เพื่อจัดการไฟล์ส่วนตัว และ Firebase Rules ตรวจสิทธิ์การดาวน์โหลด</li>
+                        <li><b>ข้อมูลข้ามอุปกรณ์:</b> Firestore ซิงก์รายการลิงก์ ส่วนไฟล์เก็บในเบราว์เซอร์เครื่องนี้และไม่อัปโหลดไป Firebase Storage</li>
+                        <li><b>การเข้าถึงไฟล์:</b> จำกัดไฟล์ในเครื่องไว้ที่ 750 KB ต่อไฟล์; หากเปิด Cloud Storage ต้องใช้แพ็กเกจ Blaze และ Firebase Rules</li>
                         <li><b>โหมดในเครื่อง:</b> หากยังไม่ตั้ง Firebase ข้อมูลจะอยู่เฉพาะเบราว์เซอร์นี้และไม่ซิงก์ข้ามอุปกรณ์</li>
                     </ul>
                 </div>
@@ -576,6 +576,13 @@
         </div>
     </div>
 
+    <div id="loading-indicator" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 sm:bottom-auto sm:top-20 sm:left-auto sm:right-4 sm:translate-x-0 z-[100] pointer-events-none" role="status" aria-live="polite">
+        <div class="flex items-center gap-3 px-5 py-4 rounded-2xl bg-slate-900/95 border border-slate-700 shadow-2xl">
+            <span class="w-8 h-8 rounded-full border-4 border-slate-700 border-t-sky-400 animate-spin" aria-hidden="true"></span>
+            <span id="loading-message" class="whitespace-nowrap text-sm font-semibold text-slate-100">กำลังโหลด...</span>
+        </div>
+    </div>
+
     <!-- Custom Toast Notification Container -->
     <div id="toast-container" class="fixed top-20 sm:top-auto sm:bottom-5 inset-x-4 sm:inset-x-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -583,7 +590,7 @@
     <!-- ==================== APPLICATION SCRIPT ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { EmailAuthProvider, createUserWithEmailAndPassword, getAuth, linkWithCredential, onAuthStateChanged, signInWithCustomToken, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { EmailAuthProvider, createUserWithEmailAndPassword, getAuth, linkWithCredential, onIdTokenChanged, signInWithCustomToken, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { collection, deleteDoc, doc, getFirestore, onSnapshot, query, setDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { deleteObject, getBlob, getStorage, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
@@ -592,27 +599,35 @@
         const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
         const MAX_LOCAL_FILE_SIZE_BYTES = 750 * 1024;
         const LOCAL_STORAGE_KEY = 'cloudvault_th_clean_items_v1';
+        const USE_LOCAL_FILES_WITH_FIREBASE = true;
 
         // --- App State (Starts completely empty - NO mock/seed data) ---
         let db = null;
         let storage = null;
         let auth = null;
         let currentUser = null;
+        let currentUserIsAdmin = false;
+        let authStateSequence = 0;
         let useCloudDb = false;
+        let useCloudStorage = false;
         let isCloudConfigured = false;
         let allItems = [];
+        let localItems = [];
         let currentTab = 'public'; // 'public' | 'mine'
         let currentTypeFilter = 'all'; // 'all' | 'file' | 'link'
         let currentPrivacyFilter = 'all'; // 'all' | 'public' | 'private'
         let uploadMode = 'file'; // 'file' | 'link'
         let selectedFileData = null;
         let publicItems = [];
-        let ownedItems = [];
+        let accountItems = [];
         let unsubscribePublicItems = null;
-        let unsubscribeOwnedItems = null;
+        let unsubscribeAccountItems = null;
         let accountMode = 'login';
         let activePreviewObjectUrl = null;
         let openedSharedItemId = null;
+        const activeLoaders = new Map();
+        let loadingSequence = 0;
+        let hasCompletedInitialLoad = false;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cloudvault-th-prod';
 
@@ -636,6 +651,61 @@
             return String(str).trim().slice(0, maxLen);
         }
 
+        function updateLoadingIndicator() {
+            const indicator = document.getElementById('loading-indicator');
+            const message = document.getElementById('loading-message');
+            if (!indicator || !message) return;
+
+            if (activeLoaders.size === 0) {
+                indicator.classList.add('hidden');
+                return;
+            }
+
+            message.textContent = Array.from(activeLoaders.values()).pop();
+            indicator.classList.remove('hidden');
+        }
+
+        function beginLoading(message) {
+            const token = ++loadingSequence;
+            activeLoaders.set(token, message);
+            updateLoadingIndicator();
+            let finished = false;
+            return () => {
+                if (finished) return;
+                finished = true;
+                activeLoaders.delete(token);
+                updateLoadingIndicator();
+            };
+        }
+
+        function getSaveErrorMessage(error) {
+            const code = error && error.code;
+            if (error && (error.name === 'QuotaExceededError' || error.code === 22)) {
+                return 'พื้นที่จัดเก็บในเบราว์เซอร์เต็ม กรุณาลบไฟล์ในเครื่องบางส่วนแล้วลองอีกครั้ง';
+            }
+            if (code === 'firestore/permission-denied' || code === 'permission-denied'
+                || code === 'storage/unauthorized' || code === 'storage/unauthenticated'
+                || code === 'unauthenticated') {
+                return 'บันทึกไม่สำเร็จ: Firebase ปฏิเสธสิทธิ์ กรุณาเข้าสู่ระบบและตรวจสอบ Firebase Rules';
+            }
+            if (code === 'storage/bucket-not-found' || code === 'storage/no-default-bucket'
+                || code === 'storage/project-not-found') {
+                return 'อัปโหลดไม่สำเร็จ: ไม่พบ Storage bucket หรือยังไม่ได้เปิดแพ็กเกจ Blaze กรุณาตรวจสอบ Firebase Console';
+            }
+            if (code === 'storage/unknown') {
+                return 'อัปโหลดไม่สำเร็จ: Cloud Storage ต้องใช้แพ็กเกจ Blaze และมี bucket ที่เปิดใช้งาน ตรวจสอบแพ็กเกจ, bucket, CORS และ Rules';
+            }
+            if (code === 'storage/retry-limit-exceeded' || code === 'storage/connection-failed') {
+                return 'อัปโหลดไม่สำเร็จ: เชื่อมต่อ Firebase Storage ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต, แพ็กเกจ Blaze และ CORS';
+            }
+            if (code === 'firestore/unavailable' || code === 'unavailable') {
+                return 'บันทึกไม่สำเร็จ: Firestore ไม่พร้อมใช้งาน กรุณาตรวจสอบ Firestore database และการเชื่อมต่อ';
+            }
+            return code
+                ? `เกิดข้อผิดพลาดในการบันทึกข้อมูล (${code})`
+                : 'เกิดข้อผิดพลาดในการบันทึกข้อมูล';
+        }
+
         // --- Load / Save LocalStorage ---
         function loadLocalItems() {
             try {
@@ -649,21 +719,40 @@
         }
 
         function saveLocalItems(items) {
-            try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items));
-            } catch (e) {
-                showToast('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม กรุณาลบไฟล์เก่าบางส่วน', 'error');
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items));
+        }
+
+        function getLocalDeviceUid() {
+            let deviceUid = localStorage.getItem('cloudvault_device_uid');
+            if (!deviceUid) {
+                deviceUid = 'dev-' + Math.random().toString(36).substring(2, 10);
+                localStorage.setItem('cloudvault_device_uid', deviceUid);
             }
+            return deviceUid;
+        }
+
+        function isLocalFile(item) {
+            return item.type === 'file'
+                && (item.storageMode === 'local' || Boolean(item.url && item.url.startsWith('data:')));
+        }
+
+        function updateFileStorageHint() {
+            document.getElementById('file-size-hint').textContent = useCloudStorage
+                ? 'รองรับรูปภาพ, PDF, เอกสาร, ข้อความ (ไม่เกิน 50 MB • กรองนามสกุลไฟล์ระบบ/สคริปต์)'
+                : 'ไฟล์เก็บในอุปกรณ์นี้เท่านั้น จำกัด 750 KB • ไม่ซิงก์หรือแชร์ข้ามอุปกรณ์';
         }
 
         // --- Initialize Application ---
         async function initApp() {
             lucide.createIcons();
             setupDragAndDrop();
+            const finishInitialLoading = beginLoading('กำลังโหลดข้อมูล...');
 
             const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
             if (!rawFirebaseConfig) {
                 initializeLocalMode();
+                hasCompletedInitialLoad = true;
+                finishInitialLoading();
                 return;
             }
 
@@ -676,43 +765,72 @@
                 db = getFirestore(app);
                 storage = getStorage(app);
                 isCloudConfigured = true;
+                useCloudStorage = Boolean(storage && !USE_LOCAL_FILES_WITH_FIREBASE);
+                localItems = loadLocalItems();
+                allItems = localItems.slice();
+                updateStats();
+                renderItems();
+                updateFileStorageHint();
 
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 }
-                onAuthStateChanged(auth, (user) => {
+                onIdTokenChanged(auth, async (user) => {
+                    const sequence = ++authStateSequence;
+                    let userIsAdmin = false;
+                    if (user && !user.isAnonymous) {
+                        try {
+                            const tokenResult = await user.getIdTokenResult();
+                            userIsAdmin = tokenResult.claims.admin === true;
+                        } catch (error) {
+                            console.error('Firebase admin claim check failed:', error);
+                            showToast('ตรวจสอบสิทธิ์ผู้ดูแลระบบไม่สำเร็จ ระบบจะใช้สิทธิ์ปกติ', 'error');
+                        }
+                    }
+                    if (sequence !== authStateSequence
+                        || (auth.currentUser && auth.currentUser.uid) !== (user && user.uid)) return;
+
                     const previousUid = currentUser ? currentUser.uid : null;
                     const nextUid = user ? user.uid : null;
                     const previousAnonymous = Boolean(currentUser && currentUser.isAnonymous);
                     const nextAnonymous = Boolean(user && user.isAnonymous);
                     const accountChanged = previousUid !== nextUid || previousAnonymous !== nextAnonymous;
-                    if (accountChanged) {
-                        ownedItems = [];
-                    }
+                    const roleChanged = currentUserIsAdmin !== userIsAdmin;
+                    if (accountChanged || roleChanged) accountItems = [];
                     currentUser = user;
+                    currentUserIsAdmin = userIsAdmin;
                     useCloudDb = Boolean(db && storage);
+                    useCloudStorage = Boolean(db && storage && !USE_LOCAL_FILES_WITH_FIREBASE);
                     updateAccountControls();
-                    if (accountChanged) {
-                        allItems = publicItems.slice();
+                    if (accountChanged || roleChanged) {
+                        allItems = [...publicItems, ...localItems];
                         updateStats();
                         renderItems();
                     }
                     if (useCloudDb) {
                         const uidEl = document.getElementById('current-user-id');
                         if (uidEl) uidEl.textContent = user ? (user.email || user.uid) : 'Public';
-                        subscribeToFirestore();
+                        if (accountChanged || roleChanged || !unsubscribePublicItems) {
+                            subscribeToFirestore(hasCompletedInitialLoad ? null : () => {
+                                hasCompletedInitialLoad = true;
+                                finishInitialLoading();
+                            });
+                        }
                     } else {
                         if (unsubscribePublicItems) unsubscribePublicItems();
-                        if (unsubscribeOwnedItems) unsubscribeOwnedItems();
+                        if (unsubscribeAccountItems) unsubscribeAccountItems();
                         unsubscribePublicItems = null;
-                        unsubscribeOwnedItems = null;
-                        ownedItems = [];
-                        allItems = publicItems.slice();
+                        unsubscribeAccountItems = null;
+                        accountItems = [];
+                        allItems = [...publicItems, ...localItems];
                         updateStats();
                         renderItems();
+                        hasCompletedInitialLoad = true;
+                        finishInitialLoading();
                     }
                 });
             } catch (error) {
+                finishInitialLoading();
                 console.error('Firebase initialization failed:', error);
                 updateAccountControls();
                 document.getElementById('storage-status-text').textContent = 'เชื่อมต่อ Cloud ไม่สำเร็จ ตรวจสอบการตั้งค่า Firebase';
@@ -723,41 +841,53 @@
 
         function initializeLocalMode() {
             useCloudDb = false;
-            let deviceUid = localStorage.getItem('cloudvault_device_uid');
-            if (!deviceUid) {
-                deviceUid = 'dev-' + Math.random().toString(36).substring(2, 10);
-                localStorage.setItem('cloudvault_device_uid', deviceUid);
-            }
+            useCloudStorage = false;
+            const deviceUid = getLocalDeviceUid();
             currentUser = { uid: deviceUid, isAnonymous: true };
             document.getElementById('storage-status-text').textContent = 'โหมดในเครื่องเท่านั้น (ไม่ซิงก์ข้ามอุปกรณ์)';
             document.getElementById('file-size-hint').textContent = 'โหมดในเครื่องจำกัดไฟล์ไว้ที่ 750 KB และไม่ซิงก์ข้ามอุปกรณ์';
             const uidEl = document.getElementById('current-user-id');
             if (uidEl) uidEl.textContent = deviceUid;
             updateAccountControls();
-            allItems = loadLocalItems();
+            localItems = loadLocalItems();
+            allItems = localItems.slice();
             updateStats();
             renderItems();
         }
 
         // --- Firestore Real-time Sync ---
-        function subscribeToFirestore() {
+        function subscribeToFirestore(onInitialLoadComplete = null) {
             if (!db) return;
             const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'vault_items');
             if (unsubscribePublicItems) unsubscribePublicItems();
-            if (unsubscribeOwnedItems) unsubscribeOwnedItems();
+            if (unsubscribeAccountItems) unsubscribeAccountItems();
             publicItems = [];
-            ownedItems = [];
+            accountItems = [];
+            let pendingInitialSnapshots = currentUser && !currentUser.isAnonymous ? 2 : 1;
+            let initialLoadComplete = false;
+            const finishInitialLoad = () => {
+                if (initialLoadComplete) return;
+                initialLoadComplete = true;
+                if (onInitialLoadComplete) onInitialLoadComplete();
+            };
+            const markInitialSnapshotLoaded = () => {
+                pendingInitialSnapshots -= 1;
+                if (pendingInitialSnapshots === 0) finishInitialLoad();
+            };
 
             const publishItems = () => {
                 const merged = new Map();
-                [...publicItems, ...ownedItems].forEach(item => merged.set(item.id, item));
+                [...localItems, ...publicItems, ...accountItems].forEach(item => merged.set(item.id, item));
                 allItems = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                document.getElementById('storage-status-text').textContent = 'ซิงก์ Firestore และ Firebase Storage แล้ว';
+                document.getElementById('storage-status-text').textContent = useCloudStorage
+                    ? 'ซิงก์ Firestore และ Firebase Storage แล้ว'
+                    : 'ลิงก์ซิงก์ Firestore • ไฟล์เก็บในอุปกรณ์นี้';
                 updateStats();
                 renderItems();
                 openSharedItemFromUrl();
             };
             const handleSyncError = (error) => {
+                finishInitialLoad();
                 console.error('Firestore sync error:', error);
                 document.getElementById('storage-status-text').textContent = 'ซิงก์ Cloud ไม่สำเร็จ ตรวจสอบ Firebase Rules';
                 showToast('ซิงก์ Cloud ไม่สำเร็จ กรุณาตรวจสอบกฎสิทธิ์ Firestore', 'error');
@@ -768,15 +898,20 @@
                 snapshot => {
                     publicItems = snapshot.docs.map(docSnap => ({ ...docSnap.data(), id: docSnap.id }));
                     publishItems();
+                    markInitialSnapshotLoaded();
                 },
                 handleSyncError
             );
             if (currentUser && !currentUser.isAnonymous) {
-                unsubscribeOwnedItems = onSnapshot(
-                    query(colRef, where('ownerId', '==', currentUser.uid)),
+                const accountQuery = currentUserIsAdmin
+                    ? colRef
+                    : query(colRef, where('ownerId', '==', currentUser.uid));
+                unsubscribeAccountItems = onSnapshot(
+                    accountQuery,
                     snapshot => {
-                        ownedItems = snapshot.docs.map(docSnap => ({ ...docSnap.data(), id: docSnap.id }));
+                        accountItems = snapshot.docs.map(docSnap => ({ ...docSnap.data(), id: docSnap.id }));
                         publishItems();
+                        markInitialSnapshotLoaded();
                     },
                     handleSyncError
                 );
@@ -785,19 +920,35 @@
 
         // --- Ownership & Privacy Isolation Check ---
         function isItemOwnedByMe(item) {
+            if (isLocalFile(item)) {
+                return item.ownerId === getLocalDeviceUid();
+            }
             if (!currentUser || item.ownerId !== currentUser.uid) return false;
             return !isCloudConfigured || !currentUser.isAnonymous;
+        }
+
+        function canManageItem(item) {
+            return isItemOwnedByMe(item) || currentUserIsAdmin;
+        }
+
+        function canAccessPrivateItem(item) {
+            return isItemOwnedByMe(item) || currentUserIsAdmin;
         }
 
         // --- Update Stats (Starts at 0 when database is empty) ---
         function updateStats() {
             const publicCount = allItems.filter(i => i.isPublic === true).length;
-            const myItems = allItems.filter(i => isItemOwnedByMe(i));
+            const manageableItems = allItems.filter(i => canManageItem(i));
+            const myItems = currentUserIsAdmin
+                ? manageableItems
+                : allItems.filter(i => isItemOwnedByMe(i));
             const myPrivateCount = myItems.filter(i => i.isPublic !== true).length;
 
             document.getElementById('stat-public').textContent = publicCount;
             document.getElementById('stat-mine').textContent = myItems.length;
             document.getElementById('stat-private').textContent = myPrivateCount;
+            const mineLabel = document.getElementById('stat-mine-label');
+            if (mineLabel) mineLabel.textContent = currentUserIsAdmin ? 'จัดการได้' : 'รายการของฉัน';
 
             const mBadge = document.getElementById('m-badge-mine');
             if (mBadge) {
@@ -822,7 +973,7 @@
                 if (currentTab === 'public') {
                     if (item.isPublic !== true) return false;
                 } else if (currentTab === 'mine') {
-                    if (!isItemOwnedByMe(item)) return false;
+                    if (!canManageItem(item)) return false;
                     if (currentPrivacyFilter === 'public' && item.isPublic !== true) return false;
                     if (currentPrivacyFilter === 'private' && item.isPublic === true) return false;
                 }
@@ -871,18 +1022,28 @@
                 titleEl.textContent = 'ไม่พบรายการที่ตรงกับคำค้นหา';
                 descEl.textContent = 'ลองเปลี่ยนคำค้นหาใหม่ หรือกดปุ่มด้านล่างเพื่อเพิ่มไฟล์และลิงก์ใหม่เข้าสู่ระบบ';
             } else if (currentTab === 'mine') {
-                titleEl.textContent = 'คุณยังไม่มีรายการไฟล์หรือลิงก์ส่วนตัว';
-                descEl.textContent = 'เข้าสู่ระบบด้วยบัญชีเดียวกับอุปกรณ์อื่น เพื่อดูรายการส่วนตัวและจัดการไฟล์ของคุณ';
+                if (currentUserIsAdmin) {
+                    titleEl.textContent = 'ไม่พบรายการที่จัดการได้';
+                    descEl.textContent = 'รายการ Cloud ของทุกบัญชีจะแสดงที่นี่ ส่วนไฟล์ในเครื่องเข้าถึงได้เฉพาะอุปกรณ์ที่บันทึกไฟล์ไว้';
+                } else {
+                    titleEl.textContent = 'คุณยังไม่มีรายการไฟล์หรือลิงก์ส่วนตัว';
+                    descEl.textContent = isCloudConfigured && USE_LOCAL_FILES_WITH_FIREBASE
+                        ? 'ไฟล์ที่เก็บไว้ในอุปกรณ์นี้จะแสดงที่นี่ ส่วนลิงก์ส่วนตัวต้องเข้าสู่ระบบเพื่อซิงก์ข้ามอุปกรณ์'
+                        : 'เข้าสู่ระบบด้วยบัญชีเดียวกับอุปกรณ์อื่น เพื่อดูรายการส่วนตัวและจัดการไฟล์ของคุณ';
+                }
             } else {
                 titleEl.textContent = 'ยังไม่มีไฟล์หรือลิงก์ในฟีดสาธารณะ';
-                descEl.textContent = 'อัปโหลดไฟล์ไปยัง Cloud Storage เพื่อเปิดดู ดาวน์โหลด หรือคัดลอกลิงก์จากอุปกรณ์อื่น';
+                descEl.textContent = 'ฝากลิงก์เพื่อซิงก์ข้ามอุปกรณ์ หรือเก็บไฟล์ไว้ในอุปกรณ์นี้ได้สูงสุด 750 KB';
             }
         }
 
         function buildSafeCardElement(item) {
             const isOwner = isItemOwnedByMe(item);
+            const canManage = canManageItem(item);
+            const isAdminManaging = currentUserIsAdmin && !isOwner;
             const isFile = item.type === 'file';
             const isPublic = item.isPublic === true;
+            const localFileOnly = isCloudConfigured && isLocalFile(item);
 
             const card = document.createElement('div');
             card.className = `bg-slate-900/90 rounded-3xl p-4 sm:p-5 border ${isPublic ? 'border-slate-800 hover:border-sky-500/40' : 'border-amber-500/40 bg-amber-950/10'} shadow-md transition-all flex flex-col justify-between`;
@@ -915,10 +1076,18 @@
                 ownerBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
                 ownerBadge.textContent = 'ของฉัน';
                 badgeGroup.appendChild(ownerBadge);
+            } else if (isAdminManaging) {
+                const adminBadge = document.createElement('span');
+                adminBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+                adminBadge.textContent = 'ผู้ดูแลระบบ';
+                badgeGroup.appendChild(adminBadge);
             }
 
             const statusBadge = document.createElement('span');
-            if (isPublic) {
+            if (isLocalFile(item)) {
+                statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30';
+                statusBadge.textContent = 'ในเครื่องนี้';
+            } else if (isPublic) {
                 statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
                 statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>สาธารณะ</span>';
             } else {
@@ -1002,14 +1171,16 @@
             // Share / Copy Button
             const shareBtn = document.createElement('button');
             shareBtn.type = 'button';
-            const canShare = isPublic && (item.type !== 'file' || isCloudConfigured);
+            const canShare = isPublic && (item.type !== 'file' || (isCloudConfigured && !isLocalFile(item) && Boolean(item.storagePath)));
             shareBtn.disabled = !canShare;
             shareBtn.className = `touch-target px-3 py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1 text-xs font-semibold border ${canShare ? 'bg-slate-800 hover:bg-slate-700 text-sky-300 border-slate-700' : 'bg-slate-900 text-slate-600 border-slate-800 cursor-not-allowed'}`;
             shareBtn.title = canShare
                 ? 'แชร์หรือคัดลอกลิงก์'
-                : !isPublic
+                : isLocalFile(item)
+                    ? 'ไฟล์นี้อยู่ในอุปกรณ์นี้เท่านั้น'
+                    : !isPublic
                     ? 'ปิดสาธารณะอยู่ (ไม่สามารถแชร์ให้คนอื่นได้)'
-                    : 'ไฟล์ในโหมดเครื่องนี้ไม่สามารถแชร์ข้ามอุปกรณ์';
+                    : 'ไฟล์ในเครื่องนี้ไม่สามารถแชร์ข้ามอุปกรณ์';
             shareBtn.innerHTML = '<i data-lucide="share-2" class="w-4 h-4"></i>';
             shareBtn.onclick = () => shareOrCopyItem(item.id);
             actionRow.appendChild(shareBtn);
@@ -1017,26 +1188,31 @@
             bottomWrapper.appendChild(actionRow);
 
             // Owner Controls
-            if (isOwner) {
+            if (canManage) {
                 const ownerBar = document.createElement('div');
                 ownerBar.className = 'mt-3.5 pt-3 border-t border-slate-800 flex items-center justify-between gap-2';
 
                 const toggleWrap = document.createElement('label');
-                toggleWrap.className = 'inline-flex items-center gap-2 cursor-pointer select-none min-h-[36px]';
-                toggleWrap.title = 'กดเพื่อเปิดหรือปิดสถานะสาธารณะ';
+                toggleWrap.className = `inline-flex items-center gap-2 ${localFileOnly ? 'cursor-not-allowed' : 'cursor-pointer'} select-none min-h-[36px]`;
+                toggleWrap.title = localFileOnly
+                    ? 'ไฟล์เก็บในอุปกรณ์นี้เท่านั้น ไม่สามารถเปิดสาธารณะได้'
+                    : 'กดเพื่อเปิดหรือปิดสถานะสาธารณะ';
 
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
                 checkbox.checked = isPublic;
+                checkbox.disabled = localFileOnly;
                 checkbox.className = 'sr-only peer';
                 checkbox.onchange = (e) => togglePublicStatus(item.id, e.target.checked);
 
                 const switchVisual = document.createElement('div');
-                switchVisual.className = "w-10 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-400 relative";
+                switchVisual.className = `w-10 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-400 relative ${localFileOnly ? 'opacity-50' : ''}`;
 
                 const switchLabel = document.createElement('span');
                 switchLabel.className = `text-xs font-semibold ${isPublic ? 'text-sky-300' : 'text-amber-300'}`;
-                switchLabel.textContent = isPublic ? 'เปิดสาธารณะ' : 'ปิดส่วนตัว';
+                switchLabel.textContent = isCloudConfigured && isLocalFile(item)
+                    ? 'เก็บในเครื่องนี้'
+                    : isPublic ? 'เปิดสาธารณะ' : 'ปิดส่วนตัว';
 
                 toggleWrap.appendChild(checkbox);
                 toggleWrap.appendChild(switchVisual);
@@ -1092,18 +1268,27 @@
         // --- Toggle Public / Private ---
         window.togglePublicStatus = async function(itemId, newStatus) {
             const item = allItems.find(i => i.id === itemId);
-            if (!item || !isItemOwnedByMe(item)) {
+            if (!item || !canManageItem(item)) {
                 showToast('คุณไม่มีสิทธิ์แก้ไขรายการนี้', 'error');
                 return;
             }
+            if (isCloudConfigured && isLocalFile(item)) {
+                showToast('ไฟล์นี้เก็บในอุปกรณ์นี้เท่านั้น จึงเปิดแชร์สาธารณะไม่ได้', 'info');
+                return;
+            }
 
+            const finishLoading = beginLoading('กำลังเปลี่ยนสถานะ...');
             try {
                 if (useCloudDb && db && currentUser) {
                     const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'vault_items', itemId);
                     await updateDoc(docRef, { isPublic: newStatus });
                 } else {
-                    item.isPublic = newStatus;
-                    saveLocalItems(allItems);
+                    const nextItems = allItems.map(entry => entry.id === itemId
+                        ? { ...entry, isPublic: newStatus }
+                        : entry);
+                    saveLocalItems(nextItems);
+                    allItems = nextItems;
+                    localItems = nextItems.slice();
                     updateStats();
                     renderItems();
                 }
@@ -1116,27 +1301,43 @@
             } catch (err) {
                 console.error(err);
                 showToast('เกิดข้อผิดพลาดในการเปลี่ยนสถานะ', 'error');
+            } finally {
+                finishLoading();
             }
         };
 
         // --- Delete Item ---
         window.deleteItem = async function(itemId) {
             const item = allItems.find(i => i.id === itemId);
-            if (!item || !isItemOwnedByMe(item)) {
+            if (!item || !canManageItem(item)) {
                 showToast('คุณไม่มีสิทธิ์ลบรายการนี้', 'error');
                 return;
             }
+            if (currentUserIsAdmin && !isItemOwnedByMe(item)
+                && !window.confirm(`ยืนยันลบรายการ "${item.title || item.fileName || 'ไม่มีชื่อ'}" ของผู้ใช้อื่นหรือไม่?`)) {
+                return;
+            }
 
+            const finishLoading = beginLoading('กำลังลบรายการ...');
             try {
-                if (useCloudDb && db && currentUser) {
+                if (isCloudConfigured && isLocalFile(item)) {
+                    const nextLocalItems = localItems.filter(entry => entry.id !== itemId);
+                    saveLocalItems(nextLocalItems);
+                    localItems = nextLocalItems;
+                    allItems = allItems.filter(entry => entry.id !== itemId);
+                    updateStats();
+                    renderItems();
+                } else if (useCloudDb && db && currentUser) {
                     const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'vault_items', itemId);
                     if (item.storagePath && storage) {
                         await deleteObject(ref(storage, item.storagePath));
                     }
                     await deleteDoc(docRef);
                 } else {
-                    allItems = allItems.filter(i => i.id !== itemId);
-                    saveLocalItems(allItems);
+                    const nextItems = allItems.filter(i => i.id !== itemId);
+                    saveLocalItems(nextItems);
+                    allItems = nextItems;
+                    localItems = nextItems.slice();
                     updateStats();
                     renderItems();
                 }
@@ -1144,16 +1345,19 @@
             } catch (err) {
                 console.error(err);
                 showToast('ไม่สามารถลบรายการได้', 'error');
+            } finally {
+                finishLoading();
             }
         };
 
         // --- Open Edit Modal ---
         window.openEditModal = function(itemId) {
             const item = allItems.find(i => i.id === itemId);
-            if (!item || !isItemOwnedByMe(item)) return;
+            if (!item || !canManageItem(item)) return;
 
             document.getElementById('upload-form').reset();
             document.getElementById('edit-item-id').value = item.id;
+            uploadMode = item.type;
             document.getElementById('modal-form-title').querySelector('span').textContent = 'แก้ไขรายละเอียดรายการ';
             document.getElementById('upload-mode-tabs').classList.add('hidden');
             document.getElementById('section-file').classList.add('hidden');
@@ -1183,33 +1387,49 @@
             const author = sanitizeText(document.getElementById('input-author').value, 40) || 'ไม่ระบุตัวตน';
             const description = sanitizeText(document.getElementById('input-desc').value, 300);
             const isPublic = document.getElementById('input-is-public').checked;
+            const editedItem = editId ? allItems.find(item => item.id === editId) : null;
+            const itemType = editedItem ? editedItem.type : uploadMode;
+            const localFileOperation = itemType === 'file'
+                && (editedItem ? isLocalFile(editedItem) : (!isCloudConfigured || USE_LOCAL_FILES_WITH_FIREBASE));
             if (!title) {
                 showToast('กรุณากรอกชื่อหัวข้อ', 'error');
                 return;
             }
-            if (isCloudConfigured && (!currentUser || currentUser.isAnonymous)) {
+            if (isCloudConfigured && !localFileOperation && (!currentUser || currentUser.isAnonymous)) {
                 showToast('เข้าสู่ระบบด้วยบัญชีอีเมลก่อนบันทึก เพื่อให้เข้าถึงไฟล์ได้จากอุปกรณ์อื่น', 'error');
                 openAccountModal();
                 return;
             }
-            if (uploadMode === 'file' && isCloudConfigured && !useCloudDb) {
-                showToast('เชื่อมต่อ Firebase ก่อนอัปโหลดไฟล์ไปยังอุปกรณ์อื่น', 'error');
+            if (itemType === 'file' && isCloudConfigured && !localFileOperation && !useCloudStorage) {
+                showToast('ยังไม่ได้เปิดใช้ Firebase Storage สำหรับอัปโหลดไฟล์', 'error');
                 return;
             }
 
             const submitBtn = document.getElementById('submit-btn');
             submitBtn.disabled = true;
+            const loadingMessage = editId
+                ? 'กำลังบันทึกข้อมูล...'
+                : uploadMode === 'file'
+                    ? 'กำลังอัปโหลดไฟล์...'
+                    : 'กำลังบันทึกลิงก์...';
+            const finishLoading = beginLoading(loadingMessage);
 
             try {
                 // CASE 1: Editing existing item
                 if (editId) {
                     const existing = allItems.find(i => i.id === editId);
-                    if (!existing || !isItemOwnedByMe(existing)) {
+                    if (!existing || !canManageItem(existing)) {
                         showToast('ไม่มีสิทธิ์แก้ไขรายการนี้', 'error');
                         return;
                     }
 
-                    const updates = { title, category, author, description, isPublic };
+                    const updates = {
+                        title,
+                        category,
+                        author,
+                        description,
+                        isPublic: isCloudConfigured && isLocalFile(existing) ? false : isPublic
+                    };
 
                     if (existing.type === 'link') {
                         const rawUrl = document.getElementById('input-url').value.trim();
@@ -1220,12 +1440,23 @@
                         updates.url = rawUrl;
                     }
 
-                    if (useCloudDb && db && currentUser) {
+                    if (isCloudConfigured && isLocalFile(existing)) {
+                        const updatedItem = { ...existing, ...updates };
+                        const nextLocalItems = localItems.map(item => item.id === editId ? updatedItem : item);
+                        saveLocalItems(nextLocalItems);
+                        localItems = nextLocalItems;
+                        allItems = allItems.map(item => item.id === editId ? updatedItem : item);
+                        updateStats();
+                        renderItems();
+                    } else if (useCloudDb && db && currentUser) {
                         const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'vault_items', editId);
                         await updateDoc(docRef, updates);
                     } else {
-                        Object.assign(existing, updates);
-                        saveLocalItems(allItems);
+                        const updatedItem = { ...existing, ...updates };
+                        const nextItems = allItems.map(item => item.id === editId ? updatedItem : item);
+                        saveLocalItems(nextItems);
+                        allItems = nextItems;
+                        localItems = nextItems.slice();
                         updateStats();
                         renderItems();
                     }
@@ -1243,7 +1474,9 @@
                     author,
                     description,
                     isPublic,
-                    ownerId: currentUser ? currentUser.uid : 'anonymous',
+                    ownerId: uploadMode === 'file' && !useCloudStorage
+                        ? getLocalDeviceUid()
+                        : currentUser ? currentUser.uid : 'anonymous',
                     createdAt: Date.now()
                 };
 
@@ -1255,7 +1488,7 @@
                     newItem.fileName = selectedFileData.name;
                     newItem.fileSize = selectedFileData.sizeFormatted;
                     newItem.fileMime = selectedFileData.mime;
-                    if (useCloudDb && currentUser && storage && db) {
+                    if (useCloudStorage && currentUser && storage && db) {
                         const itemRef = doc(collection(db, 'artifacts', appId, 'public', 'data', 'vault_items'));
                         const storagePath = `vault_files/${appId}/${currentUser.uid}/${itemRef.id}/content`;
                         try {
@@ -1277,9 +1510,20 @@
                         }
                     } else {
                         newItem.url = selectedFileData.dataUrl;
+                        newItem.storageMode = 'local';
+                        if (isCloudConfigured) newItem.isPublic = false;
                         newItem.id = 'item-' + Date.now();
-                        allItems.unshift(newItem);
-                        saveLocalItems(allItems);
+                        if (isCloudConfigured) {
+                            const nextLocalItems = [newItem, ...localItems];
+                            saveLocalItems(nextLocalItems);
+                            localItems = nextLocalItems;
+                            allItems.unshift(newItem);
+                        } else {
+                            const nextItems = [newItem, ...allItems];
+                            saveLocalItems(nextItems);
+                            allItems = nextItems;
+                            localItems = nextItems.slice();
+                        }
                         updateStats();
                         renderItems();
                     }
@@ -1297,23 +1541,31 @@
                         await setDoc(doc(collection(db, 'artifacts', appId, 'public', 'data', 'vault_items')), newItem);
                     } else {
                         newItem.id = 'item-' + Date.now();
-                        allItems.unshift(newItem);
-                        saveLocalItems(allItems);
+                        const nextItems = [newItem, ...allItems];
+                        saveLocalItems(nextItems);
+                        allItems = nextItems;
+                        localItems = nextItems.slice();
                         updateStats();
                         renderItems();
                     }
                 }
 
                 closeUploadModal();
-                showToast(`บันทึก "${title}" สำเร็จ`, 'success');
+                showToast(
+                    uploadMode === 'file' && !useCloudStorage && isCloudConfigured
+                        ? `บันทึก "${title}" ในอุปกรณ์นี้แล้ว (ไม่ซิงก์ข้ามอุปกรณ์)`
+                        : `บันทึก "${title}" สำเร็จ`,
+                    'success'
+                );
                 if (!isPublic) {
                     switchTab('mine');
                 }
             } catch (err) {
-                console.error(err);
-                showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+                console.error('Data save failed:', err);
+                showToast(getSaveErrorMessage(err), 'error');
             } finally {
                 submitBtn.disabled = false;
+                finishLoading();
             }
         };
 
@@ -1350,11 +1602,11 @@
                 return;
             }
 
-            const sizeLimit = useCloudDb ? MAX_FILE_SIZE_BYTES : MAX_LOCAL_FILE_SIZE_BYTES;
+            const sizeLimit = useCloudStorage ? MAX_FILE_SIZE_BYTES : MAX_LOCAL_FILE_SIZE_BYTES;
             if (file.size > sizeLimit) {
-                showToast(useCloudDb
+                showToast(useCloudStorage
                     ? 'ไฟล์มีขนาดเกิน 50 MB'
-                    : 'โหมดในเครื่องจำกัดไฟล์ไว้ที่ 750 KB กรุณาเชื่อมต่อ Firebase เพื่ออัปโหลดไฟล์ขนาดใหญ่และใช้ข้ามอุปกรณ์',
+                    : 'ไฟล์โหมดในเครื่องจำกัดไว้ที่ 750 KB และไม่ซิงก์ข้ามอุปกรณ์',
                 'error');
                 document.getElementById('file-input').value = '';
                 return;
@@ -1365,7 +1617,7 @@
                 name: sanitizeText(file.name, 120),
                 sizeFormatted: formatBytes(file.size),
                 mime: file.type || 'application/octet-stream',
-                ready: useCloudDb
+                ready: useCloudStorage
             };
             const fileSelection = selectedFileData;
             const showSelectedFile = () => {
@@ -1379,21 +1631,35 @@
                 if (!titleInput.value) titleInput.value = fileSelection.name;
             };
 
-            if (useCloudDb) {
+            if (useCloudStorage) {
                 showSelectedFile();
             } else {
+                const finishLoading = beginLoading('กำลังอ่านไฟล์...');
                 const reader = new FileReader();
                 reader.onload = function(event) {
-                    if (selectedFileData !== fileSelection) return;
+                    if (selectedFileData !== fileSelection) {
+                        finishLoading();
+                        return;
+                    }
                     fileSelection.dataUrl = event.target.result;
                     showSelectedFile();
+                    finishLoading();
                 };
                 reader.onerror = function() {
-                    if (selectedFileData !== fileSelection) return;
-                    selectedFileData = null;
-                    showToast('อ่านไฟล์ไม่สำเร็จ กรุณาเลือกไฟล์อีกครั้ง', 'error');
+                    if (selectedFileData === fileSelection) {
+                        selectedFileData = null;
+                        showToast('อ่านไฟล์ไม่สำเร็จ กรุณาเลือกไฟล์อีกครั้ง', 'error');
+                    }
+                    finishLoading();
                 };
-                reader.readAsDataURL(file);
+                try {
+                    reader.readAsDataURL(file);
+                } catch (error) {
+                    finishLoading();
+                    selectedFileData = null;
+                    console.error('File reading failed:', error);
+                    showToast('อ่านไฟล์ไม่สำเร็จ กรุณาเลือกไฟล์อีกครั้ง', 'error');
+                }
             }
         }
 
@@ -1411,10 +1677,11 @@
 
         window.downloadFile = async function(itemId) {
             const item = allItems.find(i => i.id === itemId);
-            if (!item || (!item.isPublic && !isItemOwnedByMe(item))) {
+            if (!item || (!item.isPublic && !canAccessPrivateItem(item))) {
                 showToast('รายการนี้เป็นส่วนตัว หรือคุณไม่มีสิทธิ์เข้าถึง', 'error');
                 return;
             }
+            const finishLoading = beginLoading('กำลังดาวน์โหลดไฟล์...');
             try {
                 const blob = await getItemFileBlob(item);
                 const objectUrl = URL.createObjectURL(blob);
@@ -1429,6 +1696,8 @@
             } catch (error) {
                 console.error('File download failed:', error);
                 showToast('ดาวน์โหลดไฟล์ไม่สำเร็จ ตรวจสอบสิทธิ์ Firebase Storage', 'error');
+            } finally {
+                finishLoading();
             }
         };
 
@@ -1436,7 +1705,7 @@
             const item = allItems.find(i => i.id === itemId);
             if (!item) return;
 
-            if (!item.isPublic && !isItemOwnedByMe(item)) {
+            if (!item.isPublic && !canAccessPrivateItem(item)) {
                 showToast('รายการนี้ถูกตั้งค่าเป็นส่วนตัว', 'error');
                 return;
             }
@@ -1457,6 +1726,7 @@
             };
 
             contentEl.innerHTML = '';
+            const finishLoading = beginLoading('กำลังโหลดตัวอย่างไฟล์...');
             try {
                 const blob = await getItemFileBlob(item);
                 if (activePreviewObjectUrl) URL.revokeObjectURL(activePreviewObjectUrl);
@@ -1495,6 +1765,8 @@
                 `;
                 contentEl.appendChild(fallbackDiv);
                 lucide.createIcons();
+            } finally {
+                finishLoading();
             }
 
             modal.classList.remove('hidden');
@@ -1528,8 +1800,8 @@
             const item = allItems.find(i => i.id === itemId);
             if (!item) return;
 
-            if (item.type === 'file' && !isCloudConfigured) {
-                showToast('ไฟล์นี้อยู่ในเครื่องนี้เท่านั้น ต้องตั้งค่า Firebase เพื่อแชร์ข้ามอุปกรณ์', 'error');
+            if (item.type === 'file' && (!isCloudConfigured || isLocalFile(item))) {
+                showToast('ไฟล์นี้อยู่ในอุปกรณ์นี้เท่านั้น ไม่สามารถแชร์ข้ามอุปกรณ์ได้', 'error');
                 return;
             }
             if (!item.isPublic) {
@@ -1586,6 +1858,7 @@
             const mPublic = document.getElementById('m-nav-public');
             const mMine = document.getElementById('m-nav-mine');
             const mTitle = document.getElementById('mobile-section-title');
+            const mineTabLabel = currentUserIsAdmin ? 'จัดการทั้งหมด (Admin)' : 'รายการของฉัน (My Vault)';
 
             if (tab === 'public') {
                 btnPublic.className = 'touch-target flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-sky-500/15 text-sky-300 border border-sky-500/30 shadow-sm';
@@ -1602,7 +1875,7 @@
 
                 mMine.className = 'touch-target flex flex-col items-center justify-center gap-1 text-sky-400 font-semibold transition-colors relative';
                 mPublic.className = 'touch-target flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition-colors';
-                mTitle.innerHTML = '<i data-lucide="folder-lock" class="w-4 h-4 text-sky-400"></i><span>รายการของฉัน (My Vault)</span>';
+                mTitle.innerHTML = `<i data-lucide="folder-lock" class="w-4 h-4 text-sky-400"></i><span>${mineTabLabel}</span>`;
             }
             lucide.createIcons();
             renderItems();
@@ -1673,10 +1946,24 @@
                 secLink.classList.remove('hidden');
                 secFile.classList.add('hidden');
             }
+            updatePrivacyPreview();
         };
 
         window.updatePrivacyPreview = function() {
-            const isPub = document.getElementById('input-is-public').checked;
+            const privacyInput = document.getElementById('input-is-public');
+            const editId = document.getElementById('edit-item-id').value.trim();
+            const editedItem = editId ? allItems.find(item => item.id === editId) : null;
+            const localFileMode = isCloudConfigured && USE_LOCAL_FILES_WITH_FIREBASE
+                && uploadMode === 'file' && (!editedItem || isLocalFile(editedItem));
+            if (localFileMode) {
+                privacyInput.checked = false;
+                privacyInput.disabled = true;
+                document.getElementById('privacy-label-title').textContent = 'เก็บในอุปกรณ์นี้เท่านั้น';
+                document.getElementById('privacy-label-sub').textContent = 'ไม่ซิงก์หรือแชร์ข้ามอุปกรณ์';
+                return;
+            }
+            privacyInput.disabled = false;
+            const isPub = privacyInput.checked;
             document.getElementById('privacy-label-title').textContent = isPub ? 'เปิดสาธารณะ (Public)' : 'ปิดสาธารณะ (Private)';
             document.getElementById('privacy-label-sub').textContent = isPub ? 'ทุกคนเห็นและโหลดได้' : 'เห็นเฉพาะคุณเท่านั้น';
         };
@@ -1684,13 +1971,29 @@
         // --- Account Authentication ---
         function updateAccountControls() {
             const signedIn = Boolean(currentUser && !currentUser.isAnonymous);
-            const label = signedIn ? (currentUser.email || 'บัญชี') : 'เข้าสู่ระบบ';
+            const label = currentUserIsAdmin ? 'Admin' : signedIn ? (currentUser.email || 'บัญชี') : 'เข้าสู่ระบบ';
+            const mineTabLabel = currentUserIsAdmin ? 'จัดการทั้งหมด (Admin)' : 'รายการของฉัน (My Vault)';
             document.getElementById('account-button-label').textContent = label;
-            document.getElementById('mobile-account-label').textContent = signedIn ? 'บัญชี' : 'เข้าสู่ระบบ';
-            document.getElementById('account-modal-title').textContent = signedIn ? 'บัญชีของคุณ' : (accountMode === 'signup' ? 'สร้างบัญชี' : 'เข้าสู่ระบบ');
+            document.getElementById('mobile-account-label').textContent = currentUserIsAdmin ? 'Admin' : signedIn ? 'บัญชี' : 'เข้าสู่ระบบ';
+            document.getElementById('account-modal-title').textContent = currentUserIsAdmin
+                ? 'บัญชีผู้ดูแลระบบ'
+                : signedIn ? 'บัญชีของคุณ' : (accountMode === 'signup' ? 'สร้างบัญชี' : 'เข้าสู่ระบบ');
+            document.getElementById('account-status-text').textContent = currentUserIsAdmin
+                ? `บัญชี ${currentUser.email || ''} มีสิทธิ์ Admin จาก Firebase Auth custom claim`
+                : signedIn
+                    ? `เข้าสู่ระบบเป็น ${currentUser.email || 'บัญชีของคุณ'}`
+                    : 'ใช้ที่อยู่อีเมลที่ลงทะเบียนใน Firebase เช่น name@example.com บัญชี Admin ต้องได้รับสิทธิ์จาก Firebase Admin SDK';
             document.getElementById('account-form').classList.toggle('hidden', signedIn);
             document.getElementById('account-mode-toggle').classList.toggle('hidden', signedIn);
             document.getElementById('account-signout').classList.toggle('hidden', !signedIn);
+            document.querySelector('#tab-mine span').textContent = mineTabLabel;
+            document.querySelector('#m-nav-mine span').textContent = currentUserIsAdmin ? 'จัดการ' : 'ของฉัน';
+            document.querySelector('#mine-info-banner h4').textContent = currentUserIsAdmin
+                ? 'จัดการรายการ Cloud ทั้งหมด'
+                : 'พื้นที่จัดการสิทธิ์ส่วนตัว (My Vault)';
+            document.querySelector('#mine-info-banner p').textContent = currentUserIsAdmin
+                ? 'คุณสามารถแก้ไขและลบรายการ Cloud ของทุกบัญชีได้ ไฟล์ที่เก็บในอุปกรณ์นี้จัดการได้เฉพาะอุปกรณ์ปัจจุบัน'
+                : 'กดเปิด/ปิดสวิตช์ สาธารณะ ได้ตลอดเวลา รายการที่ปิดเป็นส่วนตัวจะถูกซ่อนจากคนอื่นอย่างสมบูรณ์';
             if (signedIn) {
                 document.getElementById('account-mode-toggle').textContent = 'ยังไม่มีบัญชี? สมัครสมาชิก';
             }
@@ -1734,6 +2037,7 @@
             const password = document.getElementById('account-password').value;
             const submitButton = document.getElementById('account-submit');
             submitButton.disabled = true;
+            const finishLoading = beginLoading(accountMode === 'signup' ? 'กำลังสร้างบัญชี...' : 'กำลังเข้าสู่ระบบ...');
             try {
                 if (accountMode === 'signup') {
                     if (auth.currentUser && auth.currentUser.isAnonymous) {
@@ -1762,11 +2066,13 @@
                 showToast(message, 'error');
             } finally {
                 submitButton.disabled = false;
+                finishLoading();
             }
         };
 
         window.signOutAccount = async function() {
             if (!auth) return;
+            const finishLoading = beginLoading('กำลังออกจากระบบ...');
             try {
                 await signOut(auth);
                 closeAccountModal();
@@ -1774,6 +2080,8 @@
             } catch (error) {
                 console.error('Account sign-out failed:', error);
                 showToast('ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
+            } finally {
+                finishLoading();
             }
         };
 

@@ -6,8 +6,14 @@ service cloud.firestore {
         && request.auth.token.email is string;
     }
 
+    function isAdmin() {
+      return hasAccount()
+        && request.auth.token.admin == true;
+    }
+
     match /artifacts/{appId}/public/data/vault_items/{itemId} {
-      allow read: if resource.data.isPublic == true
+      allow read: if isAdmin()
+        || resource.data.isPublic == true
         || (hasAccount() && resource.data.ownerId == request.auth.uid);
 
       allow create: if hasAccount()
@@ -43,12 +49,13 @@ service cloud.firestore {
         );
 
       allow update: if hasAccount()
-        && resource.data.ownerId == request.auth.uid
+        && (resource.data.ownerId == request.auth.uid || isAdmin())
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['title', 'category', 'author', 'description', 'isPublic', 'url']);
 
-      allow delete: if hasAccount() && resource.data.ownerId == request.auth.uid;
+      allow delete: if hasAccount()
+        && (resource.data.ownerId == request.auth.uid || isAdmin());
     }
   }
 }
